@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isValidTicketQuantity } from "../src/ticket-quantity.js";
+import { isValidTicketQuantity, canBookTickets } from "../src/ticket-quantity.js";
 
 
 test("rejects zero tickets", () => {
@@ -13,4 +13,8 @@ test("check whether a request ticket quantity is whole number or not", () => {
 
 test("accepts one ticket", () => {
   assert.equal(isValidTicketQuantity(1), true);
+});
+
+test("rejects requests that exceed available seats", () => {
+  assert.equal(canBookTickets(6, 5), false);
 });
