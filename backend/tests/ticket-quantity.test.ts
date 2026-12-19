@@ -10,3 +10,7 @@ test("rejects zero tickets", () => {
 test("check whether a request ticket quantity is whole number or not", () => {
   assert.equal(isValidTicketQuantity(1.5), false);
 });
+
+test("accepts one ticket", () => {
+  assert.equal(isValidTicketQuantity(1), true);
+});
