@@ -6,3 +6,7 @@ import { isValidTicketQuantity } from "../src/ticket-quantity.js";
 test("rejects zero tickets", () => {
   assert.equal(isValidTicketQuantity(0), false);
 });
+
+test("check whether a request ticket quantity is whole number or not", () => {
+  assert.equal(isValidTicketQuantity(1.5), false);
+});

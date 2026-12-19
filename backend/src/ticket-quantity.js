@@ -1,3 +1,3 @@
 export function isValidTicketQuantity(quantity) {
-  return true;
+  return Number.isInteger(quantity) && quantity>=1;
 }
