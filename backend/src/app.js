@@ -16,7 +16,7 @@ app.get("/api/health", (req, res) => {
 
 
 app.post("/api/events/:id/book", (req, res) => {
-  const requestedTickets = req.body?.ticket;
+  const requestedTickets = req.body?.tickets;
 
   if (!isValidTicketQuantity(requestedTickets)) {
     return res.status(400).json({ message: "Invalid ticket quantity" });
@@ -36,6 +36,11 @@ app.post("/api/events/:id/book", (req, res) => {
   }
 
   
+  const now = new Date();
+
+  if(!canBookEvent(requestedTickets, availableTickets, event.startsAt, now)) {
+     return res.status(409).json({ message: "Event has already started" });
+  }
 
   return res.sendStatus(501);
 });

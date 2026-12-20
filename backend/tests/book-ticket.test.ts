@@ -35,7 +35,8 @@ test("rejects the api request : booking of more seats than available",async ()=>
 test("reject API request : reject request after event starts" , async ()=>{
     const response = await request(app)
     .post("/api/events/event-1/book")
-    .send({ticket : 2});
+    .send({tickets : 2});
     
-    assert.equal(response.status , 409);
+    assert.equal(response.status, 409);
+    assert.equal(response.body.message, "Event has already started");
 });
