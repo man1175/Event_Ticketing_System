@@ -11,3 +11,10 @@ test("rejects the request after event starts", ()=>{
     assert.equal(canBookEvent(2,10,startsAt,now),false);
 });
 
+
+test("Allow booking after event starts", ()=>{
+    const now = new Date("2030-06-01T10:00:00Z");
+    const startsAt = new Date("2030-06-01T11:00:00Z");
+
+    assert.equal(canBookEvent(2,10,startsAt,now),true);
+});
