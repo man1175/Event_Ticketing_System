@@ -16,7 +16,7 @@ test("rejects a booking request for zero tickets", async () => {
 test("returns 404 when the event does not exist", async () => {
 
     const response = await request(app)
-    .post("/api/events/missing-event/book")
+    .post("/api/events/unknown-event/book")
     .send({ tickets: 2 });
 
     assert.equal(response.status, 404);
