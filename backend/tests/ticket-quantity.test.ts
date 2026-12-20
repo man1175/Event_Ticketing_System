@@ -22,3 +22,4 @@ test("rejects requests that exceed available seats", () => {
 test("accepts a booking request for all remaining seats",()=>{
   assert.equal(canBookTickets(10,10),true);
 });
+
