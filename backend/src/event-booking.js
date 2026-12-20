@@ -1,5 +1,9 @@
-import { canBookTickets } from "./ticket-quantity";
+
+import { canBookTickets } from "./ticket-quantity.js";
 
 export function canBookEvent(requested , availableSeats , startsAt , now){
-    return canBookTickets(requested,availableSeats);
+
+    const hasNotStarted = startsAt.getTime() > now.getTime();
+
+    return canBookTickets(requested,availableSeats) && hasNotStarted;
 }
