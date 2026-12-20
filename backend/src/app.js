@@ -7,7 +7,16 @@ const app = express();
 app.use(express.json());
 
 
-const events = [{ id: "event-1", availableSeats: 5,startsAt: new Date("2020-01-01T10:00:00Z") }];
+const events = [
+  { id: "event-1", 
+    availableSeats: 5, 
+    startsAt: new Date("2020-01-01T10:00:00Z")},
+  {
+  id: "future-event",
+  availableSeats: 5,
+  startsAt: new Date("2099-06-01T10:00:00Z"),
+  }
+];
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "OK" });
@@ -24,22 +33,22 @@ app.post("/api/events/:id/book", (req, res) => {
 
   const eventId = req.params.id;
   const event = events.find((item) => item.id === eventId);
-  
+
   if (!event) {
     return res.status(404).json({ message: "event not found" });
   }
 
   const availableTickets = event.availableSeats;
 
-  if(!canBookTickets(requestedTickets,availableTickets)){
-    return res.status(409).json({message: "Not enough seats available"});
+  if (!canBookTickets(requestedTickets, availableTickets)) {
+    return res.status(409).json({ message: "Not enough seats available" });
   }
 
-  
+
   const now = new Date();
 
-  if(!canBookEvent(requestedTickets, availableTickets, event.startsAt, now)) {
-     return res.status(409).json({ message: "Event has already started" });
+  if (!canBookEvent(requestedTickets, availableTickets, event.startsAt, now)) {
+    return res.status(409).json({ message: "Event has already started" });
   }
 
   return res.sendStatus(501);

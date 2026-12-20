@@ -40,3 +40,12 @@ test("reject API request : reject request after event starts" , async ()=>{
     assert.equal(response.status, 409);
     assert.equal(response.body.message, "Event has already started");
 });
+
+test("book 2 tickets for an upcoming event", async()=>{
+    const response = await request(app)
+    .post("/api/events/future-event/book")
+    .send({tickets : 2});
+    
+    assert.equal(response.status, 201);
+    assert.equal(response.body.remainingSeats, 3);
+});
