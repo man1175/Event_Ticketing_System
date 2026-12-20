@@ -22,4 +22,12 @@ test("returns 404 when the event does not exist", async () => {
     assert.equal(response.status, 404);
 });
 
+test("rejects the api request : booking of more seats than available",async ()=>{
 
+    const response = await request(app)
+    .post("/api/events/event-1/book")
+    .send({ tickets: 6 });
+
+    assert.equal(response.status, 409);
+
+});

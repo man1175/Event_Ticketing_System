@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict"; 
 import { canBookEvent } from "../src/event-booking.js";
+import { canBookTickets } from "../src/ticket-quantity.js";
 
 
 
