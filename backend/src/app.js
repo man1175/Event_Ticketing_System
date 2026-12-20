@@ -23,7 +23,7 @@ app.get("/api/health", (req, res) => {
 });
 
 
-
+/////////////////////////////////////////////////////////////////////////////////////////
 app.post("/api/events/:id/book", (req, res) => {
   const requestedTickets = req.body?.tickets;
 
@@ -51,7 +51,8 @@ app.post("/api/events/:id/book", (req, res) => {
     return res.status(409).json({ message: "Event has already started" });
   }
 
-  return res.sendStatus(501);
+  event.availableSeats -= requestedTickets;
+  return res.status(201).json({ remainingSeats: event.availableSeats });
 });
 
 
