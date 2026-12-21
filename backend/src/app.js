@@ -15,9 +15,15 @@ const events = [
   id: "future-event",
   availableSeats: 5,
   startsAt: new Date("2099-06-01T10:00:00Z"),
+  },
+  {
+  id: "repeat-booking-event",
+  availableSeats: 15,
+  startsAt: new Date("2099-06-01T10:00:00Z"),
   }
 ];
 
+/////////////////////////////////////////////////////////////////////////////////////////
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "OK" });
 });

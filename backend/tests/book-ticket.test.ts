@@ -49,3 +49,17 @@ test("book 2 tickets for an upcoming event", async()=>{
     assert.equal(response.status, 201);
     assert.equal(response.body.remainingSeats, 3);
 });
+
+test("uses the updated seat count for the next booking", async ()=>{
+    const response1 = await request(app)
+    .post("/api/events/repeat-booking-event/book")
+    .send({tickets : 5});
+
+    assert.equal(response1.status, 201);
+
+    const response2 = await request(app)
+    .post("/api/events/repeat-booking-event/book")
+    .send({tickets : 11});
+
+    assert.equal(response2.status, 409);
+})
