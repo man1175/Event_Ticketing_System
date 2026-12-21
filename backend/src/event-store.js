@@ -10,5 +10,7 @@ export async function saveEvent(event) {
 }
 
 export async function findEventById(eventId) {
-    
+    const events = mongoose.connection.collection("events");
+    const event = await events.findOne({ id: eventId });
+    return event;
 }
