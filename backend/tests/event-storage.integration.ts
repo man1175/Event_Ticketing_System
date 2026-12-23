@@ -37,6 +37,9 @@ beforeEach(() => {
 afterEach(async () => {
   await events.deleteOne({ id: event.id });
 });
+after(async () => {
+  await mongoose.disconnect();
+});
 
 test("stores an event with its available seats", async()=>{
 //    t.after(async () => {
