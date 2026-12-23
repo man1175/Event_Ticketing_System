@@ -20,7 +20,12 @@ export async function reserveSeats(eventId, requestedTickets) {
   const events = mongoose.connection.collection("events");
   // await collection.updateOne(filter, update);
   await events.updateOne(
-  { id: eventId },
-  { $inc: { availableSeats: -requestedTickets } }
+  {
+    id: eventId,
+    availableSeats: { $gte: requestedTickets }
+  },
+  {
+    $inc: { availableSeats: -requestedTickets }
+  }
 );
 }
