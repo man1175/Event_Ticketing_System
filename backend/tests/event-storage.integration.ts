@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 
+import {reserveSeats} from "../src/event-store.js";
+
 import { saveEvent, findEventById } from "../src/event-store.js";
 
 import { test, before, after, beforeEach, afterEach } from "node:test";
@@ -67,4 +69,14 @@ test("retrieves an event by its ID", async () => {
     assert.ok(result,"returned event exists");
     assert.equal( result.id , event.id );
     assert.equal( result.availableSeats , 5 );
+});
+
+
+test("reduces available seats after a booking", async () => {
+    await events.insertOne(event);
+    await reserveSeats(event.id, 2);
+
+    const response = await events.findOne({id : event.id});
+    assert.ok(response , "Expected to find the updated event");
+    assert.equal(response.availableSeats , 3);
 });

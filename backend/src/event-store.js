@@ -14,3 +14,7 @@ export async function findEventById(eventId) {
     const event = await events.findOne({ id: eventId });
     return event;
 }
+
+export async function reserveSeats(eventId, requestedTickets) {
+
+}
