@@ -12,7 +12,7 @@ import { saveEvent, findEventById } from "../src/event-store.js";
 import { test, before, after, beforeEach, afterEach } from "node:test";
 
 
-let events: mongoose.Collection;
+export let events: mongoose.Collection;
 
 let event: {
   id: string;
