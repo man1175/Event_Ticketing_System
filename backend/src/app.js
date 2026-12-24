@@ -2,6 +2,8 @@ import express from "express";
 import { isValidTicketQuantity, canBookTickets } from "./ticket-quantity.js";
 import { canBookEvent } from "./event-booking.js";
 
+import { findEventById, reserveSeats } from "./event-store.js";
+
 const app = express();
 
 app.use(express.json());
@@ -23,14 +25,14 @@ const events = [
   }
 ];
 
-/////////////////////////////////////////////////////////////////////////////////////////
+
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "OK" });
 });
 
 
-/////////////////////////////////////////////////////////////////////////////////////////
-app.post("/api/events/:id/book", (req, res) => {
+
+app.post("/api/events/:id/book", async(req, res) => {
   const requestedTickets = req.body?.tickets;
 
   if (!isValidTicketQuantity(requestedTickets)) {
@@ -38,7 +40,9 @@ app.post("/api/events/:id/book", (req, res) => {
   }
 
   const eventId = req.params.id;
-  const event = events.find((item) => item.id === eventId);
+  // const event = events.find((item) => item.id === eventId);(before)
+  const event = await findEventById(eventId);
+  
 
   if (!event) {
     return res.status(404).json({ message: "event not found" });
@@ -57,7 +61,18 @@ app.post("/api/events/:id/book", (req, res) => {
     return res.status(409).json({ message: "Event has already started" });
   }
 
-  event.availableSeats -= requestedTickets;
+  const isReserved = await reserveSeats(eventId, requestedTickets);
+  if (!isReserved) {
+  return res.status(409).json({
+    message: "Not enough seats available"
+  });
+}
+
+  const updatedEvent = await findEventById(eventId);
+  return res.status(201).json({
+  remainingSeats: updatedEvent.availableSeats
+});
+
   return res.status(201).json({ remainingSeats: event.availableSeats });
 });
 
