@@ -1,8 +1,52 @@
-import { test } from "node:test";
+import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
 import app from "../src/app.js";
 
+import mongoose from "mongoose";
+import { randomUUID } from "node:crypto";
+
+let events: mongoose.Collection;
+
+const sampleEvents = [
+  { id: "event-1", 
+    availableSeats: 5, 
+    startsAt: new Date("2020-01-01T10:00:00Z")},
+  {
+  id: "future-event",
+  availableSeats: 5,
+  startsAt: new Date("2099-06-01T10:00:00Z"),
+  },
+  {
+  id: "repeat-booking-event",
+  availableSeats: 15,
+  startsAt: new Date("2099-06-01T10:00:00Z"),
+  }
+];
+
+beforeEach(async () => {
+  await events.insertMany(
+    sampleEvents.map(event => ({ ...event }))
+  );
+});
+
+afterEach(async () => {
+  await events.deleteMany({
+    id: { $in: sampleEvents.map(event => event.id) }
+  });
+});
+
+before(async () => {
+  await mongoose.connect(process.env.MONGODB_URI!, {
+    dbName: "event_ticket_booking_test",
+  });
+
+  events = mongoose.connection.collection("events");
+});
+
+after(async () => {
+  await mongoose.disconnect();
+});
 
 test("rejects a booking request for zero tickets", async () => {
 
