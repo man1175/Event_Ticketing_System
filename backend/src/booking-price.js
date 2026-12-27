@@ -5,6 +5,6 @@
 export function calculateBookingPrice(ticketPrice, quantity) {
 
     const totalPrice = ticketPrice * quantity;
-    return totalPrice;
 
+    return ticketPrice * quantity;
 }
