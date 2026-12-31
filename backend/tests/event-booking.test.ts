@@ -1,21 +1,20 @@
 import { test } from "node:test";
-import assert from "node:assert/strict"; 
-import { canBookEvent } from "../src/event-booking.js";
-import { canBookTickets } from "../src/ticket-quantity.js";
+import assert from "node:assert/strict";
+import { hasEventStarted } from "../src/event-booking.js";
 
+const startsAt = new Date("2030-06-01T10:00:00Z");
 
-
-test("rejects the request after event starts", ()=>{
-    const startsAt = new Date("2030-06-01T10:00:00Z");
-    const now = new Date("2030-06-01T11:00:00Z");
-
-    assert.equal(canBookEvent(2,10,startsAt,now),false);
+test("returns false before the event starts", () => {
+  const now = new Date("2030-06-01T09:59:59Z");
+  assert.equal(hasEventStarted(startsAt, now), false);
 });
 
+test("returns true at the exact event start time", () => {
+  const now = new Date("2030-06-01T10:00:00Z");
+  assert.equal(hasEventStarted(startsAt, now), true);
+});
 
-test("Allow booking before event starts", ()=>{
-    const now = new Date("2030-06-01T10:00:00Z");
-    const startsAt = new Date("2030-06-01T11:00:00Z");
-
-    assert.equal(canBookEvent(2,10,startsAt,now),true);
+test("returns true after the event starts", () => {
+  const now = new Date("2030-06-01T10:00:01Z");
+  assert.equal(hasEventStarted(startsAt, now), true);
 });

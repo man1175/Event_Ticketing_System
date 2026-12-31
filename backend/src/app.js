@@ -1,12 +1,12 @@
 import express from "express";
 import { isValidTicketQuantity, canBookTickets } from "./ticket-quantity.js";
-import { canBookEvent } from "./event-booking.js";
 
 import { findEventById, reserveSeats } from "./event-store.js";
 
 import { randomUUID } from "node:crypto";
 import { calculateBookingPrice } from "./booking-price.js";
 import { saveBooking } from "./booking-store.js";
+import { hasEventStarted } from "./event-booking.js";
 
 const app = express();
 
@@ -44,7 +44,7 @@ app.post("/api/events/:id/book", async(req, res) => {
 
   const now = new Date();
 
-  if (!canBookEvent(requestedTickets, availableTickets, event.startsAt, now)) {
+  if(hasEventStarted(event.startsAt, now)) {
     return res.status(409).json({ message: "Event has already started" });
   }
 
