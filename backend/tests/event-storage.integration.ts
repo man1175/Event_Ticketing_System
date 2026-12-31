@@ -77,21 +77,21 @@ test("retrieves an event by its ID", async () => {
 
 test("reduces available seats after a booking", async () => {
     await events.insertOne(event);
-   const isReserved = await reserveSeats(event.id, 2);
+   const updatedEvent  = await reserveSeats(event.id, 2);
 
     const response = await events.findOne({id : event.id});
-    assert.ok(response , "Expected to find the updated event");
-    assert.equal(isReserved , true);
-    assert.equal(response.availableSeats, 3);
+    assert.ok(updatedEvent);
+    assert.equal(updatedEvent.id, event.id);
+    assert.equal(updatedEvent.availableSeats, 3);
 });
 
 
 test("prevents booking more tickets than available", async () => {
     await events.insertOne(event);
-    const isReserved = await reserveSeats(event.id, 8);
+    const updatedEvent  = await reserveSeats(event.id, 8);
 
     const response = await events.findOne({ id: event.id });
     assert.ok(response , "The requested event exists");
-    assert.equal(isReserved ,false );
+    assert.equal(updatedEvent, null);
     assert.equal(response.availableSeats, 5);
 });

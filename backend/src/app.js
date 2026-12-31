@@ -71,6 +71,7 @@ const booking = {
 await saveBooking(booking);
 
   const updatedEvent = await findEventById(eventId);
+
   return res.status(201).json({
   remainingSeats: updatedEvent.availableSeats
   });
