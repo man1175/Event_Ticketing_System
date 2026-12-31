@@ -4,6 +4,10 @@ import { canBookEvent } from "./event-booking.js";
 
 import { findEventById, reserveSeats } from "./event-store.js";
 
+import { randomUUID } from "node:crypto";
+import { calculateBookingPrice } from "./booking-price.js";
+import { saveBooking } from "./booking-store.js";
+
 const app = express();
 
 app.use(express.json());
@@ -51,10 +55,25 @@ app.post("/api/events/:id/book", async(req, res) => {
   });
 }
 
+  const totalPrice = calculateBookingPrice(
+  event.ticketPrice,
+  requestedTickets
+);
+const booking = {
+  id: randomUUID(),
+  eventId: eventId,
+  tickets: requestedTickets,
+  unitPrice: event.ticketPrice,
+  totalPrice: totalPrice,
+  status: "confirmed",
+  bookedAt: new Date()
+};
+await saveBooking(booking);
+
   const updatedEvent = await findEventById(eventId);
   return res.status(201).json({
   remainingSeats: updatedEvent.availableSeats
-});
+  });
 
   return res.status(201).json({ remainingSeats: event.availableSeats });
 });

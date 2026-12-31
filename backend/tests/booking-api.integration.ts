@@ -28,7 +28,7 @@ after(async () => {
   await mongoose.disconnect();
 });
 
-
+ 
 
 
 test("books tickets for an event stored in MongoDB", async (t) => {
@@ -81,7 +81,7 @@ test("creates a booking record after a successful API request", async (t) => {
 
     const storedBooking = await bookings.findOne({
     eventId: event.id
-    assert.ok(storedBooking, "Expected a booking record in MongoDB");
-});
+  });
+  assert.ok(storedBooking, "Expected a booking record in MongoDB");
 });
 
