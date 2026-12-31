@@ -48,8 +48,9 @@ app.post("/api/events/:id/book", async(req, res) => {
     return res.status(409).json({ message: "Event has already started" });
   }
 
-  const isReserved = await reserveSeats(eventId, requestedTickets);
-  if (!isReserved) {
+  const updatedEvent = await reserveSeats(eventId, requestedTickets);
+
+  if (!updatedEvent) {
   return res.status(409).json({
     message: "Not enough seats available"
   });
@@ -70,7 +71,7 @@ const booking = {
 };
 await saveBooking(booking);
 
-  const updatedEvent = await findEventById(eventId);
+  
 
   return res.status(201).json({
   remainingSeats: updatedEvent.availableSeats

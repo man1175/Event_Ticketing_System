@@ -19,14 +19,9 @@ export async function reserveSeats(eventId, requestedTickets) {
 
   const events = mongoose.connection.collection("events");
   // await collection.updateOne(filter, update);
-  const result = await events.updateOne(
-  {
-    id: eventId,
-    availableSeats: { $gte: requestedTickets }
-  },
-  {
-    $inc: { availableSeats: -requestedTickets }
-  }
+  return await events.findOneAndUpdate(
+  { id: eventId, availableSeats: { $gte: requestedTickets } },
+  { $inc: { availableSeats: -requestedTickets } },
+  { returnDocument: "after", includeResultMetadata: false }
 );
-return result.modifiedCount === 1;
 }
