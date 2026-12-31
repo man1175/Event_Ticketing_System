@@ -75,7 +75,7 @@ await saveBooking(booking);
   remainingSeats: updatedEvent.availableSeats
   });
 
-  return res.status(201).json({ remainingSeats: event.availableSeats });
+  
 });
 
 

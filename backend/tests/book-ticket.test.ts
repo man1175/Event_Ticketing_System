@@ -7,19 +7,23 @@ import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 
 let events: mongoose.Collection;
+let bookings: mongoose.Collection;
 
 const sampleEvents = [
   { id: "event-1", 
     availableSeats: 5, 
+    ticketPrice: 50000,
     startsAt: new Date("2020-01-01T10:00:00Z")},
   {
   id: "future-event",
   availableSeats: 5,
+  ticketPrice: 50000,
   startsAt: new Date("2099-06-01T10:00:00Z"),
   },
   {
   id: "repeat-booking-event",
   availableSeats: 15,
+  ticketPrice: 50000,
   startsAt: new Date("2099-06-01T10:00:00Z"),
   }
 ];
@@ -34,9 +38,13 @@ afterEach(async () => {
   await events.deleteMany({
     id: { $in: sampleEvents.map(event => event.id) }
   });
+  await bookings.deleteMany({
+  eventId: { $in: sampleEvents.map(event => event.id) }
+});
 });
 
 before(async () => {
+  bookings = mongoose.connection.collection("bookings");
   await mongoose.connect(process.env.MONGODB_URI!, {
     dbName: "event_ticket_booking_test",
   });

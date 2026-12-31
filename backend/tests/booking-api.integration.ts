@@ -36,6 +36,7 @@ test("books tickets for an event stored in MongoDB", async (t) => {
     const event = {
     id: randomUUID(),
     availableSeats: 5,
+    ticketPrice: 50000,
      startsAt: new Date("2099-06-01T10:00:00Z")
     };
 
@@ -83,5 +84,6 @@ test("creates a booking record after a successful API request", async (t) => {
     eventId: event.id
   });
   assert.ok(storedBooking, "Expected a booking record in MongoDB");
+  assert.equal(storedBooking.eventId , event.id );
 });
 
