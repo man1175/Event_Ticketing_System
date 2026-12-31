@@ -14,12 +14,14 @@ import mongoose from "mongoose";
 // Start of Code
 
 let events: mongoose.Collection;
+let bookings: mongoose.Collection;
 before(async () => {
   await mongoose.connect(process.env.MONGODB_URI!, {
     dbName: "event_ticket_booking_test",
   });
 
   events = mongoose.connection.collection("events");
+  bookings = mongoose.connection.collection("bookings");
 });
 
 after(async () => {
@@ -54,3 +56,32 @@ test("books tickets for an event stored in MongoDB", async (t) => {
     id: event.id
     });
 });
+
+test("creates a booking record after a successful API request", async (t) => {
+  const event = {
+    id: randomUUID(),
+    availableSeats: 5,
+    ticketPrice: 50000,
+    startsAt: new Date("2099-06-01T10:00:00Z")
+  };
+  t.after(async () => {
+    try {
+      await bookings.deleteMany({ eventId: event.id });
+    } finally {
+      await events.deleteOne({ id: event.id });
+    }
+  });
+  await events.insertOne(event);
+
+  const response = await request(app)
+    .post(`/api/events/${event.id}/book`)
+    .send({ tickets: 2 });
+
+    assert.equal(response.status, 201);
+
+    const storedBooking = await bookings.findOne({
+    eventId: event.id
+    assert.ok(storedBooking, "Expected a booking record in MongoDB");
+});
+});
+
