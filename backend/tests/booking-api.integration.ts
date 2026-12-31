@@ -40,10 +40,13 @@ test("books tickets for an event stored in MongoDB", async (t) => {
      startsAt: new Date("2099-06-01T10:00:00Z")
     };
 
-    t.after(async () => {
+   t.after(async () => {
+  try {
+    await bookings.deleteMany({ eventId: event.id });
+  } finally {
     await events.deleteOne({ id: event.id });
-    });
-
+  }
+});
     await events.insertOne(event);
 
     const response = await request(app)
@@ -56,6 +59,8 @@ test("books tickets for an event stored in MongoDB", async (t) => {
     const updatedEvent = await events.findOne({
     id: event.id
     });
+    assert.ok(updatedEvent);
+  assert.equal(updatedEvent.availableSeats, 3);
 });
 
 test("creates a booking record after a successful API request", async (t) => {
@@ -85,5 +90,9 @@ test("creates a booking record after a successful API request", async (t) => {
   });
   assert.ok(storedBooking, "Expected a booking record in MongoDB");
   assert.equal(storedBooking.eventId , event.id );
+  assert.equal(storedBooking.tickets, 2);
+  assert.equal(storedBooking.unitPrice, 50000);
+  assert.equal(storedBooking.totalPrice, 100000);
+  assert.equal(storedBooking.status, "confirmed");
 });
 

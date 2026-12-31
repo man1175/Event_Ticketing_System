@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test",
-    "test:watch": "node --test --watch"
-  },
+  "test": "node --env-file=.env --test \"tests/*.ts\"",
+  "test:watch": "node --env-file=.env --test --watch \"tests/*.ts\""
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
