@@ -1,11 +1,6 @@
+import { getSigningKey } from "../config/signing-key.js";
 import { findAccountRole } from "../repositories/user-store.js";
 import { errors, jwtVerify } from "jose";
-
-export function getSigningKey() {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || !/^[a-f0-9]{64}$/i.test(secret)) return null;
-  return Buffer.from(secret, "hex");
-}
 
 function unauthorized(res) {
   return res.set("WWW-Authenticate", "Bearer")

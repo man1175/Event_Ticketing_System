@@ -54,3 +54,7 @@ export async function cancelBooking(bookingId, userId) {
     await session.endSession();
   }
 }
+
+export function countBookings() {
+  return mongoose.connection.collection("bookings").countDocuments({});
+}
