@@ -64,3 +64,16 @@ assert.equal(result.id, user.id);
 assert.equal(result.email, user.email);
 assert.equal(result.passwordHash, user.passwordHash);
 });
+
+test("returns null for an unregistered email", async () => {
+  const email = `${randomUUID()}@example.com`;
+  const result = await findUserByEmail(email);
+  assert.equal(result, null);
+  test("returns null for an unregistered email", async () => {
+  const email = `${randomUUID()}@example.com`;
+
+  const result = await findUserByEmail(email);
+
+  assert.equal(result, null);
+});
+});
