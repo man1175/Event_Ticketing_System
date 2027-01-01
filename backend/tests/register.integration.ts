@@ -64,7 +64,7 @@ test("registers a user with a hashed password and returns only public fields", a
   assert.ok(stored.createdAt instanceof Date);
   assert.equal(stored.password, undefined);
   assert.equal(await verifyPassword(stored.passwordHash, password), true);
-  assert.deepEqual(response.body, { id: stored.id, name: "New User", email });
+  assert.deepEqual(response.body, { id: stored.id, name: "New User", email, role: "user" });
 });
 
 test("allows only one concurrent registration per email", async (t) => {

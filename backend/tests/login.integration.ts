@@ -60,7 +60,7 @@ test("login returns public user fields and a token", async () => {
   const response = await login({ email: ` ${user.email} `, password });
   assert.equal(response.status, 200);
   const { token, ...profile } = response.body;
-  assert.deepEqual(profile, user);
+  assert.deepEqual(profile, { ...user, role: "user" });
   assert.equal(typeof token, "string");
 });
 
