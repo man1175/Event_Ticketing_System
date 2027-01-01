@@ -9,7 +9,7 @@ import { calculateBookingPrice } from "./booking-price.js";
 import { saveBooking } from "./booking-store.js";
 import { hasEventStarted } from "./event-booking.js";
 
-import { isValidEmail } from "./user-validation.js";
+import { isValidEmail, isValidPassword } from "./user-validation.js";
 
 const app = express();
 
@@ -86,6 +86,14 @@ app.post("/api/auth/register", async (req, res) => {
   if (!isValidEmail(email)) {
     return res.status(400).json({
       message: "Invalid email address"
+    });
+  }
+
+  const password = req.body?.password;
+
+  if (typeof password !== "string" || !isValidPassword(password)) {
+    return res.status(400).json({
+      message: "Invalid password"
     });
   }
 
