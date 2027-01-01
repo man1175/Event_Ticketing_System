@@ -1,4 +1,4 @@
 export function isValidEmail(email) {
 
-    return email !== "";
+    return email.trim() !== "";
 }
