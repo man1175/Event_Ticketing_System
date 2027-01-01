@@ -1,7 +1,22 @@
 import mongoose from "mongoose";
 
+// Share index setup across concurrent registrations on the same database.
+const emailIndexes = new WeakMap();
+
+function ensureEmailIndex(db, users) {
+    if (!emailIndexes.has(db)) {
+        const ready = users.createIndex({ email: 1 }, { unique: true }).catch(error => {
+            emailIndexes.delete(db);
+            throw error;
+        });
+        emailIndexes.set(db, ready);
+    }
+    return emailIndexes.get(db);
+}
+
 export async function saveUser(user) {
     const users = mongoose.connection.collection("users");
+    await ensureEmailIndex(mongoose.connection.db, users);
     await users.insertOne(user);
 }
 
