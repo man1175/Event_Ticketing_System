@@ -141,3 +141,36 @@ test("rolls back seat deduction when booking creation fails", async (t) => {
 
     assert.equal(storedBooking, null);
 });
+test("prevents overbooking during simultaneous booking requests", async (t) => {
+  const event = {
+    id: randomUUID(),
+    availableSeats: 5,
+    ticketPrice: 50000,
+    startsAt: new Date("2099-06-01T10:00:00Z")
+  };
+
+  t.after(async () => {
+    try {
+      await bookings.deleteMany({ eventId: event.id });
+    } finally {
+      await events.deleteOne({ id: event.id });
+    }
+  });
+
+  await events.insertOne(event);
+
+  const bookFourTickets = () => request(app)
+    .post(`/api/events/${event.id}/book`)
+    .send({ tickets: 4 });
+
+  const responses = await Promise.all([bookFourTickets(), bookFourTickets()]);
+  const statuses = responses.map(response => response.status).sort();
+  assert.deepEqual(statuses, [201, 409]);
+
+  const updatedEvent = await events.findOne({ id: event.id });
+  assert.ok(updatedEvent);
+  assert.equal(updatedEvent.availableSeats, 1);
+
+  const bookingCount = await bookings.countDocuments({ eventId: event.id });
+  assert.equal(bookingCount, 1);
+});
