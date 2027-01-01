@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hashPassword } from "../src/password.js";
+
+import { hashPassword, verifyPassword } from "../src/password.js";
 
 test("generates an Argon2id password hash", async () => {
   const password = "Hello123";
@@ -22,4 +23,14 @@ test("generates different hashes for the same password", async () => {
   assert.notEqual(firstHash, secondHash);
 });
 
+
+test("accepts the correct password during verification", async () => {
+  const password = "Hello123";
+
+  const hashedPassword = await hashPassword(password);
+
+  const result = await verifyPassword(hashedPassword, password);
+
+  assert.equal(result, true);
+});
 
