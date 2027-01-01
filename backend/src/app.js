@@ -81,6 +81,24 @@ app.get("/api/events", async (req, res) => {
   });
 });
 
+app.get("/api/events/:id", async (req, res) => {
+  const event = await findEventById(req.params.id);
+  if (!event) {
+    return res.status(404).json({ message: "Event not found" });
+  }
+
+  const { id, name, startsAt, ticketPrice, totalSeats, availableSeats } = event;
+  const hasStarted = hasEventStarted(startsAt, new Date());
+  const isSoldOut = availableSeats <= 0;
+
+  return res.set("Cache-Control", "no-store").json({
+    id, name, startsAt, ticketPrice, totalSeats, availableSeats,
+    hasStarted,
+    isSoldOut,
+    canBook: !hasStarted && !isSoldOut
+  });
+});
+
 app.post("/api/events", requireAuth, requireRole("admin"), async (req, res) => {
   const { value, error } = validateEvent(req.body);
   if (error) return res.status(400).json({ message: error });
