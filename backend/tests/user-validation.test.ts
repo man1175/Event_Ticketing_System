@@ -49,3 +49,7 @@ test("accepts surrounding spaces, plus tags and subdomains", () => {
 test("rejects passwords shorter than 8 characters", () => {
   assert.equal(isValidPassword("abc1234"), false);
 });
+
+test("accepts a password with exactly 8 characters", () => {
+  assert.equal(isValidPassword("abc12345"), true);
+});
