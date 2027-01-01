@@ -5,7 +5,7 @@ import { SignJWT } from "jose";
 import { isValidTicketQuantity, canBookTickets } from "./ticket-quantity.js";
 
 import { validateEvent } from "./event-validation.js";
-import { findEventById, reserveSeats, saveEvent } from "./event-store.js";
+import { findEventById, listUpcomingEvents, reserveSeats, saveEvent } from "./event-store.js";
 
 import { randomUUID } from "node:crypto";
 import { calculateBookingPrice } from "./booking-price.js";
@@ -56,6 +56,29 @@ app.patch("/api/bookings/:id/cancel", ...bookingAccess, async (req, res) => {
     return res.status(409).json({ message: "Cancellation is closed for this event" });
   }
   return res.status(200).json({ id: req.params.id, status: "cancelled" });
+});
+
+function positiveInteger(value) {
+  if (typeof value !== "string" || !/^[0-9]+$/.test(value)) return null;
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number > 0 ? number : null;
+}
+
+app.get("/api/events", async (req, res) => {
+  const { page: rawPage = "1", limit: rawLimit = "10" } = req.query;
+  const page = positiveInteger(rawPage);
+  const limit = positiveInteger(rawLimit);
+  if (!page || !limit || limit > 100 || !Number.isSafeInteger((page - 1) * limit)) {
+    return res.status(400).json({
+      message: "Use a positive integer page and a limit between 1 and 100"
+    });
+  }
+
+  const { events, total } = await listUpcomingEvents((page - 1) * limit, limit);
+  return res.json({
+    events,
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
+  });
 });
 
 app.post("/api/events", requireAuth, requireRole("admin"), async (req, res) => {
