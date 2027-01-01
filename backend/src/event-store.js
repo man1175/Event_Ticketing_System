@@ -25,10 +25,25 @@ export async function reserveSeats(eventId, requestedTickets, session) {
   { returnDocument: "after", includeResultMetadata: false, session }
 );
 }
-export async function listUpcomingEvents(offset, limit) {
+export async function listUpcomingEvents(offset, limit, filters = {}) {
+  const { search, minPrice, maxPrice, availableOnly } = filters;
+  const match = { startsAt: { $gt: new Date() } };
+
+  if (search) {
+    // Treat the visitor's search as literal text, including punctuation such as C++.
+    const literal = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    match.name = { $regex: literal, $options: "i" };
+  }
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    match.ticketPrice = {};
+    if (minPrice !== undefined) match.ticketPrice.$gte = minPrice;
+    if (maxPrice !== undefined) match.ticketPrice.$lte = maxPrice;
+  }
+  if (availableOnly) match.availableSeats = { $gt: 0 };
+
   const events = mongoose.connection.collection("events");
   const [result] = await events.aggregate([
-    { $match: { startsAt: { $gt: new Date() } } },
+    { $match: match },
     { $sort: { startsAt: 1, id: 1 } },
     // Count the full set and paginate the same matching events.
     { $facet: {

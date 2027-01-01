@@ -4,7 +4,7 @@ import express from "express";
 import { SignJWT } from "jose";
 import { isValidTicketQuantity, canBookTickets } from "./ticket-quantity.js";
 
-import { validateEvent } from "./event-validation.js";
+import { validateEvent, validateEventFilters } from "./event-validation.js";
 import { findEventById, listUpcomingEvents, reserveSeats, saveEvent } from "./event-store.js";
 
 import { randomUUID } from "node:crypto";
@@ -74,7 +74,10 @@ app.get("/api/events", async (req, res) => {
     });
   }
 
-  const { events, total } = await listUpcomingEvents((page - 1) * limit, limit);
+  const { filters, error } = validateEventFilters(req.query);
+  if (error) return res.status(400).json({ message: error });
+
+  const { events, total } = await listUpcomingEvents((page - 1) * limit, limit, filters);
   return res.json({
     events,
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }

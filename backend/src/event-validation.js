@@ -30,3 +30,31 @@ export function validateEvent(input) {
 
   return { value: { name: name.trim(), totalSeats, ticketPrice, startsAt: start } };
 }
+function parsePrice(value) {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || !/^[0-9]+$/.test(value)) return null;
+  const price = Number(value);
+  return Number.isSafeInteger(price) ? price : null;
+}
+
+export function validateEventFilters(query) {
+  const { search, availableOnly } = query;
+  if (search !== undefined && (typeof search !== "string" || !search.trim() ||
+      search.trim().length > 100 || search.includes("\0"))) {
+    return { error: "Search must contain 1 to 100 characters" };
+  }
+
+  const minPrice = parsePrice(query.minPrice);
+  const maxPrice = parsePrice(query.maxPrice);
+  if (minPrice === null || maxPrice === null) {
+    return { error: "Prices must be non-negative integers" };
+  }
+  if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+    return { error: "minPrice cannot exceed maxPrice" };
+  }
+  if (availableOnly !== undefined && !["true", "false"].includes(availableOnly)) {
+    return { error: "availableOnly must be true or false" };
+  }
+
+  return { filters: { search: search?.trim(), minPrice, maxPrice, availableOnly: availableOnly === "true" } };
+}
