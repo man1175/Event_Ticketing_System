@@ -8,7 +8,7 @@ import { findEventById, reserveSeats } from "./event-store.js";
 
 import { randomUUID } from "node:crypto";
 import { calculateBookingPrice } from "./booking-price.js";
-import { findBookingsByUserId, saveBooking } from "./booking-store.js";
+import { cancelBooking, findBookingsByUserId, saveBooking } from "./booking-store.js";
 import { hasEventStarted } from "./event-booking.js";
 
 import { isValidEmail, isValidPassword } from "./user-validation.js";
@@ -31,6 +31,20 @@ app.get("/api/health", (req, res) => {
 app.get("/api/bookings/me", requireAuth, async (req, res) => {
   const bookings = await findBookingsByUserId(req.userId);
   return res.set("Cache-Control", "no-store").status(200).json(bookings);
+});
+
+app.patch("/api/bookings/:id/cancel", requireAuth, async (req, res) => {
+  const result = await cancelBooking(req.params.id, req.userId);
+  if (result === "not_found") {
+    return res.status(404).json({ message: "Booking not found" });
+  }
+  if (result === "already_cancelled") {
+    return res.status(409).json({ message: "Booking already cancelled" });
+  }
+  if (result === "closed") {
+    return res.status(409).json({ message: "Cancellation is closed for this event" });
+  }
+  return res.status(200).json({ id: req.params.id, status: "cancelled" });
 });
 
 app.post("/api/events/:id/book", requireAuth, async (req, res) => {
