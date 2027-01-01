@@ -14,5 +14,5 @@ export function isValidEmail(email) {
 
 export function isValidPassword(password) {
       
-    return password.length >= 8;
+   return password.length >= 8 && password.trim() !== "";
 }
