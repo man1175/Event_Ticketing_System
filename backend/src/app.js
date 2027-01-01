@@ -4,8 +4,8 @@ import express from "express";
 import { SignJWT } from "jose";
 import { isValidTicketQuantity, canBookTickets } from "./ticket-quantity.js";
 
-import { validateEvent, validateEventFilters } from "./event-validation.js";
-import { findEventById, listUpcomingEvents, reserveSeats, saveEvent } from "./event-store.js";
+import { validateEvent, validateEventFilters, validateEventPatch } from "./event-validation.js";
+import { findEventById, listUpcomingEvents, reserveSeats, saveEvent, updateEventIfUnchanged } from "./event-store.js";
 
 import { randomUUID } from "node:crypto";
 import { calculateBookingPrice } from "./booking-price.js";
@@ -110,6 +110,31 @@ app.post("/api/events", requireAuth, requireRole("admin"), async (req, res) => {
   // insertOne can add MongoDB's internal _id to the object it receives.
   await saveEvent({ ...event });
   return res.status(201).json(event);
+});
+
+app.patch("/api/events/:id", requireAuth, requireRole("admin"), async (req, res) => {
+  const current = await findEventById(req.params.id);
+  if (!current) return res.status(404).json({ message: "Event not found" });
+  if (hasEventStarted(current.startsAt, new Date())) {
+    return res.status(409).json({ message: "Cannot edit an event that has started" });
+  }
+
+  const { value, error } = validateEventPatch(req.body, current);
+  if (error) return res.status(400).json({ message: error });
+
+  const booked = current.totalSeats - current.availableSeats;
+  if (value.totalSeats < booked) {
+    return res.status(409).json({ message: "Capacity cannot be lower than booked seats" });
+  }
+
+  const updated = await updateEventIfUnchanged(current, {
+    ...value,
+    availableSeats: value.totalSeats - booked
+  });
+  if (!updated) {
+    return res.status(409).json({ message: "Event changed or started. Refresh before editing." });
+  }
+  return res.status(200).json(updated);
 });
 
 app.post("/api/events/:id/book", ...bookingAccess, async (req, res) => {

@@ -58,3 +58,23 @@ export function validateEventFilters(query) {
 
   return { filters: { search: search?.trim(), minPrice, maxPrice, availableOnly: availableOnly === "true" } };
 }
+
+const editableFields = ["name", "ticketPrice", "totalSeats", "startsAt"];
+
+export function validateEventPatch(input, current) {
+  if (!input || typeof input !== "object" || Array.isArray(input) || !Object.keys(input).length) {
+    return { error: "Provide at least one event field" };
+  }
+  if (Object.keys(input).some(field => !editableFields.includes(field))) {
+    return { error: "Only name, ticketPrice, totalSeats and startsAt can be changed" };
+  }
+
+  // Recheck the complete event, including price and capacity together.
+  return validateEvent({
+    name: current.name,
+    ticketPrice: current.ticketPrice,
+    totalSeats: current.totalSeats,
+    startsAt: current.startsAt.toISOString(),
+    ...input
+  });
+}

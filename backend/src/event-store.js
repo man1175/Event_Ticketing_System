@@ -61,3 +61,25 @@ export async function listUpcomingEvents(offset, limit, filters = {}) {
 
   return { events: result.items, total: result.counts[0]?.total ?? 0 };
 }
+
+export async function updateEventIfUnchanged(current, changes) {
+  const events = mongoose.connection.collection("events");
+  // Match the snapshot used for validation and seat arithmetic in the write itself.
+  return events.findOneAndUpdate(
+    {
+      _id: current._id,
+      id: current.id,
+      name: current.name,
+      ticketPrice: current.ticketPrice,
+      totalSeats: current.totalSeats,
+      availableSeats: current.availableSeats,
+      startsAt: { $eq: current.startsAt, $gt: new Date() }
+    },
+    { $set: changes },
+    {
+      returnDocument: "after",
+      includeResultMetadata: false,
+      projection: { _id: 0, id: 1, name: 1, startsAt: 1, ticketPrice: 1, totalSeats: 1, availableSeats: 1 }
+    }
+  );
+}
