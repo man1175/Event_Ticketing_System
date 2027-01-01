@@ -97,6 +97,14 @@ app.post("/api/auth/register", async (req, res) => {
     });
   }
 
+  const name = req.body?.name;
+
+  if (typeof name !== "string" || name.trim() === "") {
+    return res.status(400).json({
+      message: "Invalid name"
+    });
+  }
+
   return res.sendStatus(501);
 });
 
