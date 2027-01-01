@@ -11,6 +11,10 @@ import { hasEventStarted } from "./event-booking.js";
 
 import { isValidEmail, isValidPassword } from "./user-validation.js";
 
+import { findUserByEmail, saveUser } from "./user-store.js";
+
+import { hashPassword } from "./password.js";
+
 const app = express();
 
 app.use(express.json());
@@ -105,7 +109,34 @@ app.post("/api/auth/register", async (req, res) => {
     });
   }
 
-  return res.sendStatus(501);
+  const existingUser = await findUserByEmail(email.trim());
+  if (existingUser) {
+    return res.status(409).json({ message: "Email already registered" });
+  }
+
+  const user = {
+    id: randomUUID(),
+    name: name.trim(),
+    email: email.trim(),
+    passwordHash: await hashPassword(password),
+    createdAt: new Date()
+  };
+
+  try {
+    await saveUser(user);
+  } catch (error) {
+    // Another request may have registered this email after our lookup.
+    if (error.code === 11000 && error.keyPattern?.email === 1) {
+      return res.status(409).json({ message: "Email already registered" });
+    }
+    throw error;
+  }
+
+  return res.status(201).json({
+    id: user.id,
+    name: user.name,
+    email: user.email
+  });
 });
 
 
