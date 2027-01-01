@@ -2,10 +2,11 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "src/app.js",
   "scripts": {
     "test": "node --env-file=.env --test \"tests/*.ts\"",
-    "test:watch": "node --env-file=.env --test --watch \"tests/*.ts\""
+    "test:watch": "node --env-file=.env --test --watch \"tests/*.ts\"",
+    "start": "node --env-file=.env src/server.js"
   },
   "keywords": [],
   "author": "",

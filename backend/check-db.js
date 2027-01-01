@@ -1,5 +1,5 @@
-import mongoose from "mongoose";
+import { connectDatabase, disconnectDatabase } from "./src/config/database.js";
 
-await mongoose.connect(process.env.MONGODB_URI);
+await connectDatabase();
 console.log("Connected to MongoDB");
-await mongoose.disconnect();
+await disconnectDatabase();
