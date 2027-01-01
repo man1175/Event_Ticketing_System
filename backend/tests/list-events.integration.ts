@@ -80,3 +80,51 @@ for (const query of [
     await request(app).get(path + "?" + query).expect(400);
   });
 }
+for (const [query, expected] of [
+  [{ search: "  MuSiC  " }, ["a", "c", "d", "e"]],
+  [{ search: "C++" }, ["b"]],
+  [{ search: ".*" }, []],
+  [{ minPrice: 30000 }, ["c", "d", "e"]],
+  [{ maxPrice: 20000 }, ["a", "b"]],
+  [{ minPrice: 30000, maxPrice: 30000 }, ["c", "d"]],
+  [{ availableOnly: true }, ["a", "b", "d", "e"]],
+  [{ availableOnly: false, minPrice: 0 }, ["a", "b", "c", "d", "e"]],
+  [{ search: "music", minPrice: 20000, maxPrice: 30000, availableOnly: true }, ["d"]]
+] as const) {
+  test("public event filters " + JSON.stringify(query), async (t) => {
+    const fixtures = [
+      { ...event("past", -30), name: "Music", ticketPrice: 30000 },
+      { ...event("a", 10), name: "Live music", ticketPrice: 10000 },
+      { ...event("b", 20), name: "C++ Workshop", ticketPrice: 20000 },
+      { ...event("c", 30), name: "Music night", ticketPrice: 30000, availableSeats: 0 },
+      { ...event("d", 40), name: "Classical MUSIC", ticketPrice: 30000 },
+      { ...event("e", 50), name: "Music festival", ticketPrice: 40000 }
+    ];
+    t.after(async () => { await events.deleteMany({ id: { $in: fixtures.map(e => e.id) } }); });
+    await events.insertMany(fixtures);
+    const { body } = await request(app).get(path).query(query).expect(200);
+    assert.deepEqual(body.events.map((e: { id: string }) => e.id), expected);
+    assert.equal(body.pagination.total, expected.length);
+  });
+}
+
+test("filtering happens before page selection and counting", async (t) => {
+  const fixtures = [event("a", 10), event("b", 20), event("c", 30), event("d", 40)];
+  fixtures[0].availableSeats = 0;
+  t.after(async () => { await events.deleteMany({ id: { $in: fixtures.map(e => e.id) } }); });
+  await events.insertMany(fixtures);
+  const { body } = await request(app).get(path + "?availableOnly=true&page=2&limit=2").expect(200);
+  assert.deepEqual(body.events.map((e: { id: string }) => e.id), ["d"]);
+  assert.deepEqual(body.pagination, { page: 2, limit: 2, total: 3, totalPages: 2 });
+});
+
+for (const query of [
+  "search=%20", "search=a&search=b", "search=%00", "search=" + "x".repeat(101),
+  "minPrice=-1", "maxPrice=1.5", "minPrice=", "maxPrice=0abc", "minPrice=2&maxPrice=1",
+  "maxPrice=9007199254740992", "minPrice=1&minPrice=2", "availableOnly=yes",
+  "availableOnly=true&availableOnly=false"
+]) {
+  test("event listing rejects invalid filter " + query, async () => {
+    await request(app).get(path + "?" + query).expect(400);
+  });
+}
