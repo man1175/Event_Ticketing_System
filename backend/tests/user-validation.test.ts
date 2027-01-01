@@ -53,3 +53,7 @@ test("rejects passwords shorter than 8 characters", () => {
 test("accepts a password with exactly 8 characters", () => {
   assert.equal(isValidPassword("abc12345"), true);
 });
+
+test("rejects whitespace-only passwords", () => {
+  assert.equal(isValidPassword("        "), false);
+});
