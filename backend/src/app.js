@@ -1,3 +1,4 @@
+import { getSigningKey, requireAuth } from "./auth.js";
 import mongoose from "mongoose";
 import express from "express";
 import { SignJWT } from "jose";
@@ -27,7 +28,7 @@ app.get("/api/health", (req, res) => {
 
 
 
-app.post("/api/events/:id/book", async(req, res) => {
+app.post("/api/events/:id/book", requireAuth, async (req, res) => {
   const requestedTickets = req.body?.tickets;
 
   if (!isValidTicketQuantity(requestedTickets)) {
@@ -64,6 +65,7 @@ app.post("/api/events/:id/book", async(req, res) => {
 
       const booking = {
         id: randomUUID(),
+        userId: req.userId,
         eventId,
         tickets: requestedTickets,
         unitPrice: reserved.ticketPrice,
@@ -158,8 +160,8 @@ app.post("/api/auth/login", async (req, res) => {
   }
 
   // JWT_SECRET is a 32-byte random key encoded as 64 hexadecimal characters.
-  const secret = process.env.JWT_SECRET;
-  if (!secret || !/^[a-f0-9]{64}$/i.test(secret)) {
+  const key = getSigningKey();
+  if (!key) {
     return res.status(500).json({ message: "Login unavailable" });
   }
 
@@ -168,7 +170,7 @@ app.post("/api/auth/login", async (req, res) => {
     .setSubject(user.id)
     .setIssuedAt()
     .setExpirationTime("15m")
-    .sign(Buffer.from(secret, "hex"));
+    .sign(key);
 
   res.set("Cache-Control", "no-store");
   return res.status(200).json({ id: user.id, name: user.name, email: user.email, token });
