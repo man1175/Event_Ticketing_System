@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import express from "express";
 import { isValidTicketQuantity, canBookTickets } from "./ticket-quantity.js";
 
@@ -48,39 +49,33 @@ app.post("/api/events/:id/book", async(req, res) => {
     return res.status(409).json({ message: "Event has already started" });
   }
 
-  const updatedEvent = await reserveSeats(eventId, requestedTickets);
+  const session = await mongoose.startSession();
+  try {
+    const updatedEvent = await session.withTransaction(async () => {
+      const reserved = await reserveSeats(eventId, requestedTickets, session);
+      if (!reserved) return null;
 
-  if (!updatedEvent) {
-  return res.status(409).json({
-    message: "Not enough seats available"
-  });
-}
+      const booking = {
+        id: randomUUID(),
+        eventId,
+        tickets: requestedTickets,
+        unitPrice: reserved.ticketPrice,
+        totalPrice: calculateBookingPrice(reserved.ticketPrice, requestedTickets),
+        status: "confirmed",
+        bookedAt: new Date()
+      };
+      await saveBooking(booking, session);
+      return reserved;
+    });
 
-  const totalPrice = calculateBookingPrice(
-  event.ticketPrice,
-  requestedTickets
-);
-const booking = {
-  id: randomUUID(),
-  eventId: eventId,
-  tickets: requestedTickets,
-  unitPrice: event.ticketPrice,
-  totalPrice: totalPrice,
-  status: "confirmed",
-  bookedAt: new Date()
-};
-await saveBooking(booking);
+    if (!updatedEvent) {
+      return res.status(409).json({ message: "Not enough seats available" });
+    }
 
-  
-
-  return res.status(201).json({
-  remainingSeats: updatedEvent.availableSeats
-  });
-
-  
+    return res.status(201).json({ remainingSeats: updatedEvent.availableSeats });
+  } finally {
+    await session.endSession();
+  }
 });
 
-
 export default app;
-
-
