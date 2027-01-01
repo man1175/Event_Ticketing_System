@@ -1,4 +1,4 @@
 export function isValidEmail(email) {
 
-    return email.trim() !== "" && email.includes("@");
+   return email.trim().indexOf("@") > 0;
 }
