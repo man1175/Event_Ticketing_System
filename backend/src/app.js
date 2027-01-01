@@ -5,7 +5,7 @@ import { SignJWT } from "jose";
 import { isValidTicketQuantity, canBookTickets } from "./ticket-quantity.js";
 
 import { validateEvent, validateEventFilters, validateEventPatch } from "./event-validation.js";
-import { findEventById, listUpcomingEvents, reserveSeats, saveEvent, updateEventIfUnchanged } from "./event-store.js";
+import { countVisibleEvents, softDeleteEvent, findEventById, listUpcomingEvents, reserveSeats, saveEvent, updateEventIfUnchanged } from "./event-store.js";
 
 import { randomUUID } from "node:crypto";
 import { calculateBookingPrice } from "./booking-price.js";
@@ -33,7 +33,7 @@ const bookingAccess = [requireAuth, requireRole("user", "admin")];
 
 app.get("/api/admin/stats", requireAuth, requireRole("admin"), async (req, res) => {
   const [events, bookings] = await Promise.all([
-    mongoose.connection.collection("events").countDocuments({}),
+    countVisibleEvents(),
     mongoose.connection.collection("bookings").countDocuments({})
   ]);
   return res.set("Cache-Control", "no-store").json({ events, bookings });
@@ -110,6 +110,18 @@ app.post("/api/events", requireAuth, requireRole("admin"), async (req, res) => {
   // insertOne can add MongoDB's internal _id to the object it receives.
   await saveEvent({ ...event });
   return res.status(201).json(event);
+});
+
+app.delete("/api/events/:id", requireAuth, requireRole("admin"), async (req, res) => {
+  const result = await softDeleteEvent(req.params.id, req.userId);
+  if (result === "missing") return res.status(404).json({ message: "Event not found" });
+  if (result === "reserved") {
+    return res.status(409).json({ message: "Event has active reservations" });
+  }
+  if (result === "closed") {
+    return res.status(409).json({ message: "Cannot delete an event that has started" });
+  }
+  return res.status(204).end();
 });
 
 app.patch("/api/events/:id", requireAuth, requireRole("admin"), async (req, res) => {

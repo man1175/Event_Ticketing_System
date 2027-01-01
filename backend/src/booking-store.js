@@ -35,7 +35,7 @@ export async function cancelBooking(bookingId, userId) {
       // Only restore seats while the event exists and has not started.
       const now = new Date();
       const restored = await events.updateOne(
-        { id: booking.eventId, startsAt: { $gt: now } },
+        { id: booking.eventId, isDeleted: { $ne: true }, startsAt: { $gt: now } },
         { $inc: { availableSeats: booking.tickets } },
         { session }
       );
