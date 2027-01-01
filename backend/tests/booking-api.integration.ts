@@ -1,3 +1,4 @@
+import { loginForBooking, removeBookingUser } from "./helpers/booking-auth.ts";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
@@ -13,6 +14,7 @@ import mongoose from "mongoose";
 
 // Start of Code
 
+let auth: Awaited<ReturnType<typeof loginForBooking>>;
 let events: mongoose.Collection;
 let bookings: mongoose.Collection;
 
@@ -21,12 +23,17 @@ before(async () => {
     dbName: "event_ticket_booking_test",
   });
 
+  auth = await loginForBooking();
   events = mongoose.connection.collection("events");
   bookings = mongoose.connection.collection("bookings");
 });
 
 after(async () => {
-  await mongoose.disconnect();
+  try {
+    await removeBookingUser();
+  } finally {
+    await mongoose.disconnect();
+  }
 });
 
  
@@ -52,6 +59,7 @@ test("books tickets for an event stored in MongoDB", async (t) => {
 
     const response = await request(app)
   .post(`/api/events/${event.id}/book`)
+  .set("Authorization", auth.authorization)
   .send({ tickets: 2 });
 
     assert.equal(response.status, 201);
@@ -84,7 +92,8 @@ test("creates a booking record after a successful API request", async (t) => {
 
   const response = await request(app)
     .post(`/api/events/${event.id}/book`)
-    .send({ tickets: 2 });
+    .set("Authorization", auth.authorization)
+    .send({ tickets: 2, userId: "someone-else" });
 
     assert.equal(response.status, 201);
 
@@ -93,6 +102,7 @@ test("creates a booking record after a successful API request", async (t) => {
   });
   assert.ok(storedBooking, "Expected a booking record in MongoDB");
   assert.equal(storedBooking.eventId , event.id );
+  assert.equal(storedBooking.userId, auth.id);
   assert.equal(storedBooking.tickets, 2);
   assert.equal(storedBooking.unitPrice, 50000);
   assert.equal(storedBooking.totalPrice, 100000);
@@ -124,6 +134,7 @@ test("rolls back seat deduction when booking creation fails", async (t) => {
 
     const response = await request(app)
       .post(`/api/events/${event.id}/book`)
+      .set("Authorization", auth.authorization)
       .send({ tickets: 2 });
 
       assert.equal(response.status, 500);
@@ -161,6 +172,7 @@ test("prevents overbooking during simultaneous booking requests", async (t) => {
 
   const bookFourTickets = () => request(app)
     .post(`/api/events/${event.id}/book`)
+    .set("Authorization", auth.authorization)
     .send({ tickets: 4 });
 
   const responses = await Promise.all([bookFourTickets(), bookFourTickets()]);
