@@ -1,4 +1,12 @@
 export function isValidEmail(email) {
+  if (typeof email !== "string") return false;
 
-   return email.trim().indexOf("@") > 0;
+  const parts = email.trim().split("@");
+  if (parts.length !== 2) return false;
+
+  const [username, domain] = parts;
+  if (!username || /\s/.test(username + domain)) return false;
+
+  const labels = domain.split(".");
+  return labels.length >= 2 && labels.every(label => label.length > 0);
 }
