@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import express from "express";
+import { SignJWT } from "jose";
 import { isValidTicketQuantity, canBookTickets } from "./ticket-quantity.js";
 
 import { findEventById, reserveSeats } from "./event-store.js";
@@ -156,7 +157,21 @@ app.post("/api/auth/login", async (req, res) => {
     return res.status(401).json({ message: "Invalid email or password" });
   }
 
-  return res.status(200).json({ id: user.id, name: user.name, email: user.email });
+  // JWT_SECRET is a 32-byte random key encoded as 64 hexadecimal characters.
+  const secret = process.env.JWT_SECRET;
+  if (!secret || !/^[a-f0-9]{64}$/i.test(secret)) {
+    return res.status(500).json({ message: "Login unavailable" });
+  }
+
+  const token = await new SignJWT()
+    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+    .setSubject(user.id)
+    .setIssuedAt()
+    .setExpirationTime("15m")
+    .sign(Buffer.from(secret, "hex"));
+
+  res.set("Cache-Control", "no-store");
+  return res.status(200).json({ id: user.id, name: user.name, email: user.email, token });
 });
 
 export default app;
