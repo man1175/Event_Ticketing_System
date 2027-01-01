@@ -1,0 +1,16 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import app from "../src/app.js";
+
+test("rejects registration with an invalid email", async () => {
+  const response = await request(app)
+    .post("/api/auth/register")
+    .send({
+      name: "Man Patel",
+      email: "invalid",
+      password: "Hello123"
+    });
+
+  assert.equal(response.status, 400);
+});
