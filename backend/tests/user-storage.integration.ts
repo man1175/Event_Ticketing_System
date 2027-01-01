@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "../src/password.js";
-import { saveUser } from "../src/user-store.js";
+import { saveUser, findUserByEmail } from "../src/user-store.js";
 
 let users: mongoose.Collection;
 
@@ -43,4 +43,24 @@ test("stores a user with a hashed password in MongoDB", async (t) => {
     assert.equal(storedUser.email, user.email);
     assert.equal(storedUser.passwordHash, user.passwordHash);
     assert.equal(storedUser.password, undefined);
+});
+
+
+test("retrieves a user by email", async (t) => {
+    const user = {
+  id: randomUUID(),
+  name: "Man Patel",
+  email: `${randomUUID()}@example.com`,
+  passwordHash: await hashPassword("Hello123"),
+  createdAt: new Date()
+};
+t.after(async () => {
+  await users.deleteOne({ id: user.id });
+});
+await users.insertOne(user);
+const result = await findUserByEmail(user.email);
+assert.ok(result, "Expected to find the registered user");
+assert.equal(result.id, user.id);
+assert.equal(result.email, user.email);
+assert.equal(result.passwordHash, user.passwordHash);
 });
