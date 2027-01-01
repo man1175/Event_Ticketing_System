@@ -1,4 +1,4 @@
-import { getSigningKey, requireAuth } from "./auth.js";
+import { getSigningKey, requireAuth, requireRole } from "./auth.js";
 import mongoose from "mongoose";
 import express from "express";
 import { SignJWT } from "jose";
@@ -28,12 +28,22 @@ app.get("/api/health", (req, res) => {
 
 
 
-app.get("/api/bookings/me", requireAuth, async (req, res) => {
+const bookingAccess = [requireAuth, requireRole("user", "admin")];
+
+app.get("/api/admin/stats", requireAuth, requireRole("admin"), async (req, res) => {
+  const [events, bookings] = await Promise.all([
+    mongoose.connection.collection("events").countDocuments({}),
+    mongoose.connection.collection("bookings").countDocuments({})
+  ]);
+  return res.set("Cache-Control", "no-store").json({ events, bookings });
+});
+
+app.get("/api/bookings/me", ...bookingAccess, async (req, res) => {
   const bookings = await findBookingsByUserId(req.userId);
   return res.set("Cache-Control", "no-store").status(200).json(bookings);
 });
 
-app.patch("/api/bookings/:id/cancel", requireAuth, async (req, res) => {
+app.patch("/api/bookings/:id/cancel", ...bookingAccess, async (req, res) => {
   const result = await cancelBooking(req.params.id, req.userId);
   if (result === "not_found") {
     return res.status(404).json({ message: "Booking not found" });
@@ -47,7 +57,7 @@ app.patch("/api/bookings/:id/cancel", requireAuth, async (req, res) => {
   return res.status(200).json({ id: req.params.id, status: "cancelled" });
 });
 
-app.post("/api/events/:id/book", requireAuth, async (req, res) => {
+app.post("/api/events/:id/book", ...bookingAccess, async (req, res) => {
   const requestedTickets = req.body?.tickets;
 
   if (!isValidTicketQuantity(requestedTickets)) {
@@ -138,6 +148,7 @@ app.post("/api/auth/register", async (req, res) => {
 
   const user = {
     id: randomUUID(),
+    role: "user",
     name: name.trim(),
     email: email.trim(),
     passwordHash: await hashPassword(password),
@@ -157,6 +168,7 @@ app.post("/api/auth/register", async (req, res) => {
   return res.status(201).json({
     id: user.id,
     name: user.name,
+    role: user.role,
     email: user.email
   });
 });
@@ -184,6 +196,11 @@ app.post("/api/auth/login", async (req, res) => {
     return res.status(500).json({ message: "Login unavailable" });
   }
 
+  const { role = "user" } = user;
+  if (role !== "user" && role !== "admin") {
+    return res.status(403).json({ message: "Access denied" });
+  }
+
   const token = await new SignJWT()
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(user.id)
@@ -192,7 +209,7 @@ app.post("/api/auth/login", async (req, res) => {
     .sign(key);
 
   res.set("Cache-Control", "no-store");
-  return res.status(200).json({ id: user.id, name: user.name, email: user.email, token });
+  return res.status(200).json({ id: user.id, name: user.name, email: user.email, role, token });
 });
 
 export default app;

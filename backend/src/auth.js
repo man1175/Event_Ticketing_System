@@ -1,3 +1,4 @@
+import { findAccountRole } from "./user-store.js";
 import { errors, jwtVerify } from "jose";
 
 export function getSigningKey() {
@@ -33,4 +34,18 @@ export async function requireAuth(req, res, next) {
   }
 
   return next();
+}
+export function requireRole(...allowedRoles) {
+  return async (req, res, next) => {
+    // Use current permissions even when the JWT predates a role change.
+    const account = await findAccountRole(req.userId);
+    if (!account) return unauthorized(res);
+
+    // Accounts created before roles were introduced have ordinary user access.
+    const { role = "user" } = account;
+    if (!allowedRoles.includes(role)) {
+      return res.status(403).json({ message: "Access denied" });
+    }
+    return next();
+  };
 }

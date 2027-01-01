@@ -25,3 +25,7 @@ export async function findUserByEmail(email) {
     const user = await users.findOne({ email: email });
     return user;
 }
+export async function findAccountRole(userId) {
+  const users = mongoose.connection.collection("users");
+  return users.findOne({ id: userId }, { projection: { _id: 0, id: 1, role: 1 } });
+}
