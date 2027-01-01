@@ -4,7 +4,8 @@ import express from "express";
 import { SignJWT } from "jose";
 import { isValidTicketQuantity, canBookTickets } from "./ticket-quantity.js";
 
-import { findEventById, reserveSeats } from "./event-store.js";
+import { validateEvent } from "./event-validation.js";
+import { findEventById, reserveSeats, saveEvent } from "./event-store.js";
 
 import { randomUUID } from "node:crypto";
 import { calculateBookingPrice } from "./booking-price.js";
@@ -55,6 +56,16 @@ app.patch("/api/bookings/:id/cancel", ...bookingAccess, async (req, res) => {
     return res.status(409).json({ message: "Cancellation is closed for this event" });
   }
   return res.status(200).json({ id: req.params.id, status: "cancelled" });
+});
+
+app.post("/api/events", requireAuth, requireRole("admin"), async (req, res) => {
+  const { value, error } = validateEvent(req.body);
+  if (error) return res.status(400).json({ message: error });
+
+  const event = { id: randomUUID(), ...value, availableSeats: value.totalSeats };
+  // insertOne can add MongoDB's internal _id to the object it receives.
+  await saveEvent({ ...event });
+  return res.status(201).json(event);
 });
 
 app.post("/api/events/:id/book", ...bookingAccess, async (req, res) => {
