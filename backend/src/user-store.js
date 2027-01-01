@@ -6,5 +6,7 @@ export async function saveUser(user) {
 }
 
 export async function findUserByEmail(email) {
-
+    const users = mongoose.connection.collection("users");
+    const user = await users.findOne({ email: email });
+    return user;
 }
