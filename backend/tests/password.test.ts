@@ -1,0 +1,13 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { hashPassword } from "../src/password.js";
+
+test("generates an Argon2id password hash", async () => {
+  const password = "Hello123";
+
+  const hashedPassword = await hashPassword(password);
+
+  assert.equal(typeof hashedPassword, "string");
+  assert.notEqual(hashedPassword, password);
+  assert.match(hashedPassword, /^\$argon2id\$/);
+});
