@@ -13,7 +13,7 @@ import { isValidEmail, isValidPassword } from "./user-validation.js";
 
 import { findUserByEmail, saveUser } from "./user-store.js";
 
-import { hashPassword } from "./password.js";
+import { hashPassword, verifyPassword } from "./password.js";
 
 const app = express();
 
@@ -139,5 +139,24 @@ app.post("/api/auth/register", async (req, res) => {
   });
 });
 
+
+app.post("/api/auth/login", async (req, res) => {
+  const { email, password } = req.body ?? {};
+  if (!isValidEmail(email) || typeof password !== "string" || !password.trim()) {
+    return res.status(400).json({ message: "Email and password required" });
+  }
+
+  const user = await findUserByEmail(email.trim());
+  // Do Argon2 work even for an unknown email to avoid a fast failure path.
+  if (!user) {
+    await hashPassword(password);
+  }
+
+  if (!user || !(await verifyPassword(user.passwordHash, password))) {
+    return res.status(401).json({ message: "Invalid email or password" });
+  }
+
+  return res.status(200).json({ id: user.id, name: user.name, email: user.email });
+});
 
 export default app;
