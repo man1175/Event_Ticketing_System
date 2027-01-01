@@ -11,3 +11,15 @@ test("generates an Argon2id password hash", async () => {
   assert.notEqual(hashedPassword, password);
   assert.match(hashedPassword, /^\$argon2id\$/);
 });
+
+
+test("generates different hashes for the same password", async () => {
+  const password = "Hello123";
+
+  const firstHash = await hashPassword(password);
+  const secondHash = await hashPassword(password);
+
+  assert.notEqual(firstHash, secondHash);
+});
+
+
