@@ -18,3 +18,29 @@ test("rejects an email without an @ symbol", () => {
 test("rejects an email missing the username", () => {
   assert.equal(isValidEmail("@gmail.com"), false);
 });
+test("rejects an email missing the domain", () => {
+  assert.equal(isValidEmail("abc@"), false);
+});
+
+test("rejects multiple @ symbols", () => {
+  assert.equal(isValidEmail("abc@@gmail.com"), false);
+});
+
+test("rejects whitespace inside an email", () => {
+  assert.equal(isValidEmail("ab c@gmail.com"), false);
+  assert.equal(isValidEmail("abc@g mail.com"), false);
+});
+
+test("rejects missing or empty domain parts", () => {
+  for (const email of ["abc@gmail", "abc@.com", "abc@gmail.", "abc@gmail..com"]) {
+    assert.equal(isValidEmail(email), false, email);
+  }
+});
+
+test("accepts a valid email address", () => {
+  assert.equal(isValidEmail("abc@gmail.com"), true);
+});
+
+test("accepts surrounding spaces, plus tags and subdomains", () => {
+  assert.equal(isValidEmail("  abc+news@mail.example.com  "), true);
+});
