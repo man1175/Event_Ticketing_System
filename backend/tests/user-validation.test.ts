@@ -5,3 +5,8 @@ import { isValidEmail } from "../src/user-validation.js";
 test("rejects an empty email address", () => {
   assert.equal(isValidEmail(""), false);
 });
+
+
+test("rejects whitespace-only email addresses", () => {
+  assert.equal(isValidEmail("   "), false);
+});
