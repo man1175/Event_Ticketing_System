@@ -9,6 +9,8 @@ import { calculateBookingPrice } from "./booking-price.js";
 import { saveBooking } from "./booking-store.js";
 import { hasEventStarted } from "./event-booking.js";
 
+import { isValidEmail } from "./user-validation.js";
+
 const app = express();
 
 app.use(express.json());
@@ -77,5 +79,18 @@ app.post("/api/events/:id/book", async(req, res) => {
     await session.endSession();
   }
 });
+
+app.post("/api/auth/register", async (req, res) => {
+  const email = req.body?.email;
+
+  if (!isValidEmail(email)) {
+    return res.status(400).json({
+      message: "Invalid email address"
+    });
+  }
+
+  return res.sendStatus(501);
+});
+
 
 export default app;
