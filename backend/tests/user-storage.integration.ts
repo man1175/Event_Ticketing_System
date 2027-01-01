@@ -2,8 +2,8 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
-import { hashPassword } from "../src/password.js";
-import { saveUser, findUserByEmail } from "../src/user-store.js";
+import { hashPassword } from "../src/services/password.js";
+import { saveUser, findUserByEmail } from "../src/repositories/user-store.js";
 
 let users: mongoose.Collection;
 

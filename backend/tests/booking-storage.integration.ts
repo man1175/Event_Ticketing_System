@@ -2,7 +2,7 @@ import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
-import { saveBooking } from "../src/booking-store.js";
+import { saveBooking } from "../src/repositories/booking-store.js";
 
 
 

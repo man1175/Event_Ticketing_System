@@ -1,22 +1,22 @@
-import { getSigningKey, requireAuth, requireRole } from "./auth.js";
+import { getSigningKey, requireAuth, requireRole } from "./middleware/auth.js";
 import mongoose from "mongoose";
 import express from "express";
 import { SignJWT } from "jose";
-import { isValidTicketQuantity, canBookTickets } from "./ticket-quantity.js";
+import { isValidTicketQuantity, canBookTickets } from "./validators/ticket-quantity.js";
 
-import { validateEvent, validateEventFilters, validateEventPatch } from "./event-validation.js";
-import { countVisibleEvents, softDeleteEvent, findEventById, listUpcomingEvents, reserveSeats, saveEvent, updateEventIfUnchanged } from "./event-store.js";
+import { validateEvent, validateEventFilters, validateEventPatch } from "./validators/event-validation.js";
+import { countVisibleEvents, softDeleteEvent, findEventById, listUpcomingEvents, reserveSeats, saveEvent, updateEventIfUnchanged } from "./repositories/event-store.js";
 
 import { randomUUID } from "node:crypto";
-import { calculateBookingPrice } from "./booking-price.js";
-import { cancelBooking, findBookingsByUserId, saveBooking } from "./booking-store.js";
-import { hasEventStarted } from "./event-booking.js";
+import { calculateBookingPrice } from "./services/booking-price.js";
+import { cancelBooking, findBookingsByUserId, saveBooking } from "./repositories/booking-store.js";
+import { hasEventStarted } from "./services/event-booking.js";
 
-import { isValidEmail, isValidPassword } from "./user-validation.js";
+import { isValidEmail, isValidPassword } from "./validators/user-validation.js";
 
-import { findUserByEmail, saveUser } from "./user-store.js";
+import { findUserByEmail, saveUser } from "./repositories/user-store.js";
 
-import { hashPassword, verifyPassword } from "./password.js";
+import { hashPassword, verifyPassword } from "./services/password.js";
 
 const app = express();
 

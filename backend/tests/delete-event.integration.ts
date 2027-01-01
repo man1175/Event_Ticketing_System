@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import request from "supertest";
 import app from "../src/app.js";
-import { reserveSeats, updateEventIfUnchanged } from "../src/event-store.js";
+import { reserveSeats, updateEventIfUnchanged } from "../src/repositories/event-store.js";
 import { loginForBooking } from "./helpers/booking-auth.ts";
 
 const dbName = "event_delete_test_" + randomUUID();

@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import request from "supertest";
 import app from "../src/app.js";
-import { hashPassword, verifyPassword } from "../src/password.js";
-import { saveUser } from "../src/user-store.js";
+import { hashPassword, verifyPassword } from "../src/services/password.js";
+import { saveUser } from "../src/repositories/user-store.js";
 
 before(async () => {
   await mongoose.connect(process.env.MONGODB_URI!, {

@@ -1,4 +1,4 @@
-import { findAccountRole } from "./user-store.js";
+import { findAccountRole } from "../repositories/user-store.js";
 import { errors, jwtVerify } from "jose";
 
 export function getSigningKey() {

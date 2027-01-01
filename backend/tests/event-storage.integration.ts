@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 
-import {reserveSeats} from "../src/event-store.js";
+import {reserveSeats} from "../src/repositories/event-store.js";
 
-import { saveEvent, findEventById } from "../src/event-store.js";
+import { saveEvent, findEventById } from "../src/repositories/event-store.js";
 
 import { test, before, after, beforeEach, afterEach } from "node:test";
 

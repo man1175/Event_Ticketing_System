@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isValidTicketQuantity, canBookTickets } from "../src/ticket-quantity.js";
+import { isValidTicketQuantity, canBookTickets } from "../src/validators/ticket-quantity.js";
 
 
 test("rejects zero tickets", () => {
@@ -22,4 +22,3 @@ test("rejects requests that exceed available seats", () => {
 test("accepts a booking request for all remaining seats",()=>{
   assert.equal(canBookTickets(10,10),true);
 });
-

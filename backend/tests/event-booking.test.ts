@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hasEventStarted } from "../src/event-booking.js";
+import { hasEventStarted } from "../src/services/event-booking.js";
 
 const startsAt = new Date("2030-06-01T10:00:00Z");
 

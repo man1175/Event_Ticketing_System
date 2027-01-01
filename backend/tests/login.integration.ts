@@ -5,8 +5,8 @@ import { jwtVerify } from "jose";
 import mongoose from "mongoose";
 import request from "supertest";
 import app from "../src/app.js";
-import { hashPassword } from "../src/password.js";
-import { saveUser } from "../src/user-store.js";
+import { hashPassword } from "../src/services/password.js";
+import { saveUser } from "../src/repositories/user-store.js";
 
 const signingKey = randomBytes(32);
 const user = { id: randomUUID(), name: "Login Test", email: `${randomUUID()}@example.com` };
