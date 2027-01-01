@@ -14,3 +14,7 @@ test("rejects whitespace-only email addresses", () => {
 test("rejects an email without an @ symbol", () => {
   assert.equal(isValidEmail("hello"), false);
 });
+
+test("rejects an email missing the username", () => {
+  assert.equal(isValidEmail("@gmail.com"), false);
+});
