@@ -8,7 +8,7 @@ import { findEventById, reserveSeats } from "./event-store.js";
 
 import { randomUUID } from "node:crypto";
 import { calculateBookingPrice } from "./booking-price.js";
-import { saveBooking } from "./booking-store.js";
+import { findBookingsByUserId, saveBooking } from "./booking-store.js";
 import { hasEventStarted } from "./event-booking.js";
 
 import { isValidEmail, isValidPassword } from "./user-validation.js";
@@ -27,6 +27,11 @@ app.get("/api/health", (req, res) => {
 });
 
 
+
+app.get("/api/bookings/me", requireAuth, async (req, res) => {
+  const bookings = await findBookingsByUserId(req.userId);
+  return res.set("Cache-Control", "no-store").status(200).json(bookings);
+});
 
 app.post("/api/events/:id/book", requireAuth, async (req, res) => {
   const requestedTickets = req.body?.tickets;
