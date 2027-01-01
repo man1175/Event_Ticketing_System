@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isValidEmail } from "../src/user-validation.js";
+import { isValidEmail, isValidPassword } from "../src/user-validation.js";
+
 
 test("rejects an empty email address", () => {
   assert.equal(isValidEmail(""), false);
@@ -43,4 +45,8 @@ test("accepts a valid email address", () => {
 
 test("accepts surrounding spaces, plus tags and subdomains", () => {
   assert.equal(isValidEmail("  abc+news@mail.example.com  "), true);
+});
+
+test("rejects passwords shorter than 8 characters", () => {
+  assert.equal(isValidPassword("abc1234"), false);
 });

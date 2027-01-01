@@ -10,3 +10,8 @@ export function isValidEmail(email) {
   const labels = domain.split(".");
   return labels.length >= 2 && labels.every(label => label.length > 0);
 }
+
+
+export function isValidPassword(password) {
+      
+}
