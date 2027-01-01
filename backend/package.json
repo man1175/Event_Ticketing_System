@@ -4,14 +4,15 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-  "test": "node --env-file=.env --test \"tests/*.ts\"",
-  "test:watch": "node --env-file=.env --test --watch \"tests/*.ts\""
-},
+    "test": "node --env-file=.env --test \"tests/*.ts\"",
+    "test:watch": "node --env-file=.env --test --watch \"tests/*.ts\""
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "argon2": "^0.45.3",
     "express": "^5.3.0",
     "mongoose": "^9.13.6"
   },
