@@ -10,3 +10,7 @@ test("rejects an empty email address", () => {
 test("rejects whitespace-only email addresses", () => {
   assert.equal(isValidEmail("   "), false);
 });
+
+test("rejects an email without an @ symbol", () => {
+  assert.equal(isValidEmail("hello"), false);
+});
