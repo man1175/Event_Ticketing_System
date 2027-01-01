@@ -15,6 +15,7 @@ import mongoose from "mongoose";
 
 let events: mongoose.Collection;
 let bookings: mongoose.Collection;
+
 before(async () => {
   await mongoose.connect(process.env.MONGODB_URI!, {
     dbName: "event_ticket_booking_test",
@@ -30,7 +31,7 @@ after(async () => {
 
  
 
-
+//// test-1
 test("books tickets for an event stored in MongoDB", async (t) => {
 
     const event = {
@@ -63,6 +64,8 @@ test("books tickets for an event stored in MongoDB", async (t) => {
   assert.equal(updatedEvent.availableSeats, 3);
 });
 
+
+/// test-2
 test("creates a booking record after a successful API request", async (t) => {
   const event = {
     id: randomUUID(),
@@ -96,3 +99,45 @@ test("creates a booking record after a successful API request", async (t) => {
   assert.equal(storedBooking.status, "confirmed");
 });
 
+
+///test-3
+test("rolls back seat deduction when booking creation fails", async (t) => {
+    const event = {
+    id: randomUUID(),
+    availableSeats: 5,
+    ticketPrice: 50000,
+    startsAt: new Date("2099-06-01T10:00:00Z")
+    };  
+    t.after(async () => {
+    try {
+      await bookings.deleteMany({ eventId: event.id });
+    } finally {
+      await events.deleteOne({ id: event.id });
+    }
+    });
+
+    await events.insertOne(event);
+
+    t.mock.method(bookings, "insertOne", async () => {
+       throw new Error("Simulated booking insertion failure");
+    });
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .send({ tickets: 2 });
+
+      assert.equal(response.status, 500);
+      const updatedEvent = await events.findOne({
+          id: event.id
+      });
+
+      assert.ok(updatedEvent);
+
+    assert.equal(updatedEvent.availableSeats, 5);
+
+    const storedBooking = await bookings.findOne({
+     eventId: event.id
+    });
+
+    assert.equal(storedBooking, null);
+});
