@@ -69,11 +69,28 @@ test("returns null for an unregistered email", async () => {
   const email = `${randomUUID()}@example.com`;
   const result = await findUserByEmail(email);
   assert.equal(result, null);
-  test("returns null for an unregistered email", async () => {
-  const email = `${randomUUID()}@example.com`;
-
-  const result = await findUserByEmail(email);
-
-  assert.equal(result, null);
 });
+
+test("rejects a second user with the same email", async (t) => {
+  const email = `${randomUUID()}@example.com`;
+  const firstUser = {
+    id: randomUUID(),
+    name: "First User",
+    email,
+    passwordHash: await hashPassword("Hello123"),
+    createdAt: new Date()
+  };
+  const secondUser = { ...firstUser, id: randomUUID(), name: "Second User" };
+
+  t.after(async () => {
+    await users.deleteMany({ id: { $in: [firstUser.id, secondUser.id] } });
+  });
+
+  await saveUser(firstUser);
+  await assert.rejects(saveUser(secondUser), {
+    code: 11000,
+    keyPattern: { email: 1 }
+  });
+
+  assert.equal(await users.countDocuments({ email }), 1);
 });
